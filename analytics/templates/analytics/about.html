@@ -1,0 +1,37 @@
+{% extends "analytics/base.html" %}
+{% block content %}
+<section class="hero hero-small">
+    <p class="eyebrow">// about</p>
+    <h1>What's actually happening under the hood</h1>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><span class="panel-index">01</span><h2>the engine</h2></div>
+    <p>
+        <code>analytics/engine.py</code> holds a small <code>StatsEngine</code> class built
+        entirely on raw NumPy — broadcasting, <code>np.linalg.lstsq</code> for regression,
+        and a hand-rolled k-means with k-means++ seeding for clustering. No scikit-learn,
+        no pandas required for the math. It's covered by a standalone unit test suite in
+        <code>analytics/tests/test_engine.py</code> that runs independently of Django.
+    </p>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><span class="panel-index">02</span><h2>the web layer</h2></div>
+    <p>
+        Django handles the boring-but-important parts: file upload validation, CSRF
+        protection, rendering, and a lightweight <code>AnalysisRun</code> model that logs
+        each dataset analyzed (row/column counts and summary stats only — never the raw
+        data) so the console has a visible history.
+    </p>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><span class="panel-index">03</span><h2>why this exists</h2></div>
+    <p>
+        A small, honest portfolio piece: real vectorized math, a real (if minimal) web
+        framework wired around it, tests that actually run, and a UI that doesn't pretend
+        to be more than a demo. Clone it, drop in your own CSV, read the code.
+    </p>
+</section>
+{% endblock %}

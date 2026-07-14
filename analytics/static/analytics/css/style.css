@@ -1,0 +1,282 @@
+/* ===========================================================
+   ndarray.lab — design tokens
+   Palette: near-black lab background, cool cyan accent (data),
+   warm amber accent (warnings/outliers). Monospace for anything
+   that is literally data; a grotesk sans for voice/headings.
+   =========================================================== */
+:root {
+    --bg: #0a0d10;
+    --bg-panel: #10151a;
+    --bg-panel-raised: #141a20;
+    --line: #223038;
+    --line-soft: #1a2329;
+    --text: #d8e4e8;
+    --text-dim: #7d939c;
+    --text-faint: #4a5a62;
+    --cyan: #5eead4;
+    --cyan-dim: #2e5c54;
+    --amber: #f5a623;
+    --amber-dim: #6b4f18;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-image:
+        linear-gradient(var(--line-soft) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: -1px -1px;
+}
+
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+    font-family: var(--font-mono);
+    background: var(--bg-panel-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.1em 0.4em;
+    font-size: 0.9em;
+    color: var(--cyan);
+}
+
+/* subtle scanline flicker, very restrained */
+.scanline {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: linear-gradient(180deg, rgba(94,234,212,0.02), transparent 4%);
+    mix-blend-mode: overlay;
+}
+
+/* ---------------- topbar ---------------- */
+.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--line);
+}
+.brand {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--text);
+    letter-spacing: 0.02em;
+}
+.brand-bracket { color: var(--text-faint); }
+.brand-dot { color: var(--amber); }
+.topnav { display: flex; gap: 28px; font-family: var(--font-mono); font-size: 0.85rem; }
+.topnav a { color: var(--text-dim); }
+.topnav a:hover { color: var(--cyan); }
+
+/* ---------------- shell / layout ---------------- */
+.shell {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+}
+
+/* ---------------- hero ---------------- */
+.hero { margin-bottom: 48px; }
+.hero-small { margin-bottom: 32px; }
+.eyebrow {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    margin: 0 0 12px;
+}
+.hero h1 {
+    font-size: 2.6rem;
+    line-height: 1.12;
+    margin: 0 0 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.hero-sub {
+    color: var(--text-dim);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 620px;
+}
+
+/* ---------------- panels ---------------- */
+.panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+}
+.panel-head {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 18px;
+}
+.panel-index {
+    font-family: var(--font-mono);
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 7px;
+}
+.panel-head h2 {
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 600;
+    font-family: var(--font-mono);
+}
+.shape { color: var(--text-faint); font-size: 0.85rem; font-weight: 400; }
+
+.hint { color: var(--text-faint); font-size: 0.85rem; line-height: 1.6; }
+.error { color: var(--amber); font-size: 0.85rem; }
+.error-panel { border-color: var(--amber-dim); }
+.error-panel p { color: var(--amber); font-family: var(--font-mono); font-size: 0.9rem; }
+
+/* ---------------- form ---------------- */
+.upload-form { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 280px; }
+.field-inline { flex: 0 0 160px; }
+.field label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+}
+input[type="file"], input[type="number"] {
+    background: var(--bg-panel-raised);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+}
+input[type="number"] { width: 100%; }
+.btn-run {
+    background: var(--cyan);
+    color: #06201b;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 20px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+.btn-run:hover { box-shadow: 0 0 0 3px var(--cyan-dim); }
+.btn-run:active { transform: translateY(1px); }
+
+/* ---------------- data table ---------------- */
+.table-wrap { overflow-x: auto; }
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+}
+.data-table th {
+    text-align: right;
+    color: var(--text-faint);
+    font-weight: 500;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+}
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table td {
+    text-align: right;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--text);
+}
+.col-name { color: var(--cyan); }
+
+.callout {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+.callout-num { color: var(--amber); font-weight: 600; }
+
+/* ---------------- correlation grid ---------------- */
+.corr-grid {
+    display: grid;
+    grid-template-columns: 90px repeat(var(--n), 1fr);
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+}
+.corr-corner { background: transparent; }
+.corr-label {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+    padding: 6px 4px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.corr-cell {
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px 4px;
+    border-radius: 3px;
+    color: #06201b;
+    background: color-mix(in srgb, var(--cyan) calc(abs(var(--v)) * 100%), var(--bg-panel-raised));
+    font-weight: 600;
+}
+
+/* ---------------- stats row ---------------- */
+.stat-row { display: flex; gap: 28px; margin: 8px 0 16px; flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.stat-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-faint); }
+.stat-value { font-family: var(--font-mono); font-size: 1.3rem; color: var(--cyan); font-weight: 600; }
+.formula {
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    background: var(--bg-panel-raised);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: inline-block;
+}
+
+/* ---------------- history ---------------- */
+.history-panel { background: transparent; border-style: dashed; }
+.history-list { list-style: none; margin: 0; padding: 0; }
+.history-list li {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line-soft);
+}
+.history-list code { font-size: 0.85em; }
+
+/* ---------------- footer ---------------- */
+.footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--line);
+}
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 640px) {
+    .topbar { padding: 16px 20px; }
+    .shell { padding: 40px 16px 80px; }
+    .hero h1 { font-size: 1.9rem; }
+    .panel { padding: 20px; }
+    .corr-grid { font-size: 0.68rem; grid-template-columns: 60px repeat(var(--n), 1fr); }
+}

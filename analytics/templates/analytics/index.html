@@ -1,0 +1,143 @@
+{% extends "analytics/base.html" %}
+{% block content %}
+
+<section class="hero">
+    <p class="eyebrow">// numpy-analytics-dashboard</p>
+    <h1>Drop a CSV.<br>Get the math, not a spinner.</h1>
+    <p class="hero-sub">
+        Descriptive statistics, a Pearson correlation matrix, closed-form linear
+        regression, and from-scratch k-means clustering — every number below is
+        produced by vectorized NumPy in <code>analytics/engine.py</code>, no scikit-learn involved.
+    </p>
+</section>
+
+<section class="panel upload-panel">
+    <div class="panel-head">
+        <span class="panel-index">01</span>
+        <h2>Load dataset</h2>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="upload-form">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.csv_file.id_for_label }}">{{ form.csv_file.label }}</label>
+            {{ form.csv_file }}
+            <p class="hint">{{ form.csv_file.help_text }}</p>
+            {% if form.csv_file.errors %}<p class="error">{{ form.csv_file.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="field field-inline">
+            <label for="{{ form.kmeans_clusters.id_for_label }}">{{ form.kmeans_clusters.label }}</label>
+            {{ form.kmeans_clusters }}
+        </div>
+        <button type="submit" class="btn-run">run analysis →</button>
+    </form>
+    <p class="hint">No file handy? Grab <code>sample_data/sample.csv</code> from the repo root — three numeric columns of synthetic sensor readings.</p>
+</section>
+
+{% if error %}
+<section class="panel error-panel">
+    <div class="panel-head"><span class="panel-index">!</span><h2>Couldn't parse that file</h2></div>
+    <p>{{ error }}</p>
+</section>
+{% endif %}
+
+{% if describe %}
+<section class="panel">
+    <div class="panel-head">
+        <span class="panel-index">02</span>
+        <h2>array({{ dataset_name }}) <span class="shape">shape=({{ n_rows }}, {{ n_features }})</span></h2>
+    </div>
+    {% if skipped_columns %}
+        <p class="hint">Skipped non-numeric columns: {% for c in skipped_columns %}<code>{{ c }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>column</th><th>count</th><th>mean</th><th>std</th><th>min</th><th>q25</th><th>median</th><th>q75</th><th>max</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for col, stats in describe.items %}
+                <tr>
+                    <td class="col-name">{{ col }}</td>
+                    <td>{{ stats.count }}</td>
+                    <td>{{ stats.mean|floatformat:3 }}</td>
+                    <td>{{ stats.std|floatformat:3 }}</td>
+                    <td>{{ stats.min|floatformat:3 }}</td>
+                    <td>{{ stats.q25|floatformat:3 }}</td>
+                    <td>{{ stats.median|floatformat:3 }}</td>
+                    <td>{{ stats.q75|floatformat:3 }}</td>
+                    <td>{{ stats.max|floatformat:3 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="callout"><span class="callout-num">{{ outlier_count }}</span> row(s) flagged as outliers (|z-score| &gt; 3) across all columns.</p>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <span class="panel-index">03</span>
+        <h2>correlation matrix</h2>
+    </div>
+    <div class="corr-grid" style="--n: {{ columns|length }}">
+        <div class="corr-corner"></div>
+        {% for c in columns %}<div class="corr-label">{{ c }}</div>{% endfor %}
+        {% for label, row in correlation_rows %}
+            <div class="corr-label">{{ label }}</div>
+            {% for val in row %}
+                <div class="corr-cell" style="--v: {{ val }}" title="{{ val|floatformat:3 }}">{{ val|floatformat:2 }}</div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+
+{% if regression %}
+<section class="panel">
+    <div class="panel-head">
+        <span class="panel-index">04</span>
+        <h2>linear regression</h2>
+    </div>
+    <p class="hint">Fit on <code>{{ columns.0 }}</code> (x) vs <code>{{ columns.1 }}</code> (y) via <code>np.linalg.lstsq</code>.</p>
+    <div class="stat-row">
+        <div class="stat"><span class="stat-label">slope</span><span class="stat-value">{{ regression.slope|floatformat:4 }}</span></div>
+        <div class="stat"><span class="stat-label">intercept</span><span class="stat-value">{{ regression.intercept|floatformat:4 }}</span></div>
+        <div class="stat"><span class="stat-label">R²</span><span class="stat-value">{{ regression.r_squared|floatformat:4 }}</span></div>
+    </div>
+    <p class="formula">y = {{ regression.slope|floatformat:3 }} · x + {{ regression.intercept|floatformat:3 }}</p>
+</section>
+{% endif %}
+
+{% if clustering %}
+<section class="panel">
+    <div class="panel-head">
+        <span class="panel-index">05</span>
+        <h2>k-means (k={{ cluster_k }})</h2>
+    </div>
+    <p class="hint">From-scratch implementation with k-means++ seeding, converged in {{ clustering.n_iter }} iteration(s).</p>
+    <div class="stat-row">
+        <div class="stat"><span class="stat-label">inertia</span><span class="stat-value">{{ clustering.inertia|floatformat:3 }}</span></div>
+        <div class="stat"><span class="stat-label">clusters</span><span class="stat-value">{{ cluster_k }}</span></div>
+    </div>
+</section>
+{% endif %}
+{% endif %}
+
+{% if recent_runs %}
+<section class="panel history-panel">
+    <div class="panel-head">
+        <span class="panel-index">·</span>
+        <h2>recent runs</h2>
+    </div>
+    <ul class="history-list">
+        {% for run in recent_runs %}
+        <li><code>{{ run.dataset_name }}</code> — {{ run.n_rows }}×{{ run.n_columns }} — {{ run.created_at|timesince }} ago</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% endblock %}

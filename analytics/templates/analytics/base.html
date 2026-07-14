@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ndarray.lab — NumPy Analytics{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'analytics/css/style.css' %}">
+</head>
+<body>
+<div class="scanline"></div>
+<header class="topbar">
+    <a href="{% url 'analytics:index' %}" class="brand">
+        <span class="brand-bracket">[</span>ndarray<span class="brand-dot">.</span>lab<span class="brand-bracket">]</span>
+    </a>
+    <nav class="topnav">
+        <a href="{% url 'analytics:index' %}">console</a>
+        <a href="{% url 'analytics:about' %}">about</a>
+        <a href="https://numpy.org" target="_blank" rel="noopener">numpy.org ↗</a>
+    </nav>
+</header>
+
+<main class="shell">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <span>built with numpy + django · zero-dependency math engine · <a href="https://github.com" target="_blank" rel="noopener">source on github</a></span>
+</footer>
+</body>
+</html>
